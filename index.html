@@ -77,12 +77,14 @@ h2{font-size:15px;margin:0 0 10px;font-weight:700}
 .btn.active{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
 .btn.big{min-height:60px;font-size:20px;border-radius:16px}
 .btn.full{width:100%}
+.field-hint{margin:0 0 10px;color:var(--muted);font-size:11px;line-height:1.5}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .actions.single{grid-template-columns:1fr}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .alert{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger);border-radius:12px;padding:8px 10px;font-size:13px;margin-bottom:10px}
 
 .timer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:2px 2px 0}
+.timer-head-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .t-title{font-weight:700;font-size:17px;word-break:break-word}
 .chip{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:3px 8px;color:var(--muted);white-space:nowrap;background:var(--card)}
 .chip.good{color:var(--good);border-color:var(--good);background:var(--good-soft)}
@@ -99,6 +101,8 @@ h2{font-size:15px;margin:0 0 10px;font-weight:700}
 .sub-timers>div{display:flex;flex-direction:column;gap:2px;align-items:center}
 .sub-timers span{font-size:12px;color:var(--muted)}
 .sub-timers strong{font-size:18px;font-variant-numeric:tabular-nums}
+.idle-title{font-size:18px;font-weight:700;margin-bottom:6px}
+.idle-text{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
 
 .s-title{font-size:18px;margin:0 0 2px;word-break:break-word}
 .big-total{display:flex;align-items:baseline;gap:8px;margin:12px 0 10px}
@@ -155,6 +159,32 @@ h2{font-size:15px;margin:0 0 10px;font-weight:700}
 .modal-actions{display:flex;flex-direction:column;gap:8px}
 .modal-extra{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
 .modal-extra .btn{align-self:flex-start}
+.board-tools{display:flex;gap:8px;align-items:center}
+.board-tools input{
+  flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);padding:0 10px;font-size:16px;
+}
+.board-tools .btn{min-height:44px;flex:none}
+.board-grid-wrap{max-height:46vh;overflow-y:auto;padding-right:2px}
+.num-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.num-btn{
+  appearance:none;min-height:42px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);color:var(--ink);font-size:14px;font-weight:600;
+  font-variant-numeric:tabular-nums;padding:2px;
+}
+.num-btn:active{transform:translateY(1px)}
+.num-btn.skipped{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.num-btn.done{color:var(--good);background:var(--good-soft);border-color:var(--good);opacity:.72;cursor:default}
+.num-btn.current{background:var(--brand);border-color:var(--brand);color:#fff;cursor:default}
+.num-btn:disabled{opacity:.72}
+.board-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.board-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.board-legend .lg-open{background:var(--line)}
+.board-legend .lg-current{background:var(--brand)}
+.board-legend .lg-skip{background:var(--warn)}
+.board-legend .lg-done{background:var(--good)}
+.board-error{margin:0;color:var(--danger);font-size:13px;line-height:1.5}
+.board-note{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
 .backup-text{
   width:100%;min-height:160px;max-height:45vh;resize:vertical;
   border:1px solid var(--line);border-radius:12px;background:var(--bg);
@@ -187,13 +217,17 @@ h2{font-size:15px;margin:0 0 10px;font-weight:700}
           <input id="f-title" type="text" maxlength="40" placeholder="例如：2026 国考-判断推理" autocomplete="off">
         </label>
         <div class="grid2">
-          <label class="field"><span>提醒间隔（秒）</span>
-            <input id="f-interval" type="number" min="5" max="3600" step="1" inputmode="numeric" value="90">
+          <label class="field"><span>起始题号</span>
+            <input id="f-start" type="number" min="1" max="1000" step="1" inputmode="numeric" value="1">
           </label>
-          <label class="field"><span>计划题量（可空）</span>
-            <input id="f-count" type="number" min="1" max="1000" step="1" inputmode="numeric" placeholder="不限">
+          <label class="field"><span>总题数（可空）</span>
+            <input id="f-count" type="number" min="1" max="1000" step="1" inputmode="numeric" placeholder="例如 135">
           </label>
         </div>
+        <p class="field-hint">填了总题数后，选题面板会列出 1 到该题号；留空也可以直接输入任意题号开始。</p>
+        <label class="field"><span>提醒间隔（秒）</span>
+          <input id="f-interval" type="number" min="5" max="3600" step="1" inputmode="numeric" value="90">
+        </label>
         <div class="checks">
           <label class="check"><input id="f-repeat" type="checkbox" checked>
             <span>重复提醒<small>开：到点后每过一个间隔再提醒；关：只在这道题到点时提醒一次</small></span>
@@ -235,24 +269,40 @@ h2{font-size:15px;margin:0 0 10px;font-weight:700}
           <div id="t-title" class="t-title"></div>
           <div id="t-progress" class="muted"></div>
         </div>
-        <div id="t-wake" class="chip">屏幕常亮</div>
-      </div>
-      <div class="timer-main card">
-        <div class="current-row"><span>本题用时</span><span id="t-state" class="state-chip">正常</span></div>
-        <div id="t-current" class="big-time">00:00</div>
-        <div class="sub-timers">
-          <div><span>整组用时</span><strong id="t-total">00:00</strong></div>
-          <div><span id="t-next-label">下次提醒</span><strong id="t-next">--:--</strong></div>
+        <div class="timer-head-side">
+          <button id="btn-board" class="btn ghost small" type="button">选题</button>
+          <div id="t-wake" class="chip">屏幕常亮</div>
         </div>
       </div>
-      <button id="btn-next" class="btn primary big full" type="button">下一题</button>
-      <div class="row2">
-        <button id="btn-skip" class="btn ghost" type="button">跳过本题</button>
-        <button id="btn-flag" class="btn ghost" type="button">标记本题</button>
-        <button id="btn-pause" class="btn ghost" type="button">暂停</button>
-        <button id="btn-undo" class="btn ghost" type="button">撤销上一题</button>
+      <div id="t-run" class="view">
+        <div class="timer-main card">
+          <div class="current-row"><span>本题用时</span><span id="t-state" class="state-chip">正常</span></div>
+          <div id="t-current" class="big-time">00:00</div>
+          <div class="sub-timers">
+            <div><span>整组用时</span><strong id="t-total">00:00</strong></div>
+            <div><span id="t-next-label">下次提醒</span><strong id="t-next">--:--</strong></div>
+          </div>
+        </div>
+        <button id="btn-next" class="btn primary big full" type="button">下一题</button>
+        <div class="row2">
+          <button id="btn-skip" class="btn ghost" type="button">跳过本题</button>
+          <button id="btn-flag" class="btn ghost" type="button">标记本题</button>
+          <button id="btn-pause" class="btn ghost" type="button">暂停</button>
+          <button id="btn-undo" class="btn ghost" type="button">撤销上一步</button>
+        </div>
+        <button id="btn-end" class="btn danger-ghost full" type="button">结束本组并结算</button>
       </div>
-      <button id="btn-end" class="btn danger-ghost full" type="button">结束本组并结算</button>
+      <div id="t-idle" class="view" hidden>
+        <div class="timer-main card">
+          <div class="idle-title">这个范围内已经没有未做的题了</div>
+          <p class="idle-text">可以点右上角的“选题”补做跳过的题，或者结束本组。未做过的题不会出现在统计里。</p>
+        </div>
+        <button id="btn-idle-board" class="btn primary big full" type="button">选题 / 补做</button>
+        <div class="row2">
+          <button id="btn-idle-undo" class="btn ghost" type="button">撤销上一步</button>
+          <button id="btn-idle-end" class="btn danger-ghost" type="button">结束本组结算</button>
+        </div>
+      </div>
     </section>
 
     <section id="view-summary" class="view" hidden>
@@ -311,6 +361,7 @@ function computeReminderState(elapsedMs, fired, intervalSec, repeat) {
 }
 
 function currentElapsed(active, now) {
+  if (!active.current) return 0;
   if (active.paused || active.runningSince == null) return active.current.baseMs;
   return active.current.baseMs + Math.max(0, now - active.runningSince);
 }
@@ -322,7 +373,7 @@ function totalElapsed(active, now) {
 }
 
 function pauseActive(active, now) {
-  if (active.paused) return;
+  if (!active.current || active.paused) return;
   active.current.baseMs = currentElapsed(active, now);
   active.runningSince = null;
   active.paused = true;
@@ -330,14 +381,15 @@ function pauseActive(active, now) {
 }
 
 function resumeActive(active, now) {
-  if (!active.paused) return;
+  if (!active.current || !active.paused) return;
   active.pausedMs = (active.pausedMs || 0) + Math.max(0, now - (active.pausedAt || now));
   active.pausedAt = null;
   active.paused = false;
   active.runningSince = now;
 }
 
-function commitCurrent(active, now, skip) {
+function recordCurrent(active, now, skip) {
+  if (!active.current) return null;
   var ms = currentElapsed(active, now);
   var q = {
     no: active.current.no,
@@ -347,21 +399,71 @@ function commitCurrent(active, now, skip) {
     flagged: !!active.current.flagged
   };
   active.questions.push(q);
-  active.current = { no: q.no + 1, baseMs: 0, reminders: 0, skipped: false, flagged: false };
-  active.runningSince = now;
+  active.current = null;
+  active.runningSince = null;
+  return q;
+}
+
+function startCurrent(active, no, now, running, prior) {
+  if (prior) {
+    active.current = {
+      no: no,
+      baseMs: Math.max(0, Number(prior.ms) || 0),
+      reminders: Number(prior.reminders) || 0,
+      skipped: false,
+      flagged: !!prior.flagged
+    };
+  } else {
+    active.current = { no: no, baseMs: 0, reminders: 0, skipped: false, flagged: false };
+  }
+  active.paused = !running;
+  active.runningSince = running ? now : null;
+  active.pausedAt = running ? null : now;
+}
+
+function questionRangeEnd(active) {
+  var total = Number(active.settings && active.settings.plannedCount) || 0;
+  if (!(total > 0)) return 0;
+  var end = total;
+  (active.questions || []).forEach(function (q) {
+    var n = Number(q.no) || 0;
+    if (n > end) end = n;
+  });
+  if (active.current && active.current.no > end) end = active.current.no;
+  return end;
+}
+
+function nextUnstartedNo(active, afterNo) {
+  var taken = {};
+  (active.questions || []).forEach(function (q) { taken[q.no] = true; });
+  if (active.current) taken[active.current.no] = true;
+  var end = questionRangeEnd(active);
+  var i;
+  if (end > 0) {
+    for (i = afterNo + 1; i <= end; i++) if (!taken[i]) return i;
+    for (i = 1; i <= end; i++) if (!taken[i]) return i;
+    return null;
+  }
+  i = afterNo + 1;
+  while (taken[i]) i++;
+  return i;
 }
 
 function finishSession(active, now, overrideMs) {
-  var ms = overrideMs == null ? currentElapsed(active, now) : overrideMs;
   var questions = active.questions.slice();
-  questions.push({
-    no: active.current.no,
-    ms: ms,
-    reminders: active.current.reminders,
-    skipped: !!active.current.skipped,
-    flagged: !!active.current.flagged
-  });
-  if (questions.length <= 1 && ms < 1000) return { discarded: true, session: null };
+  if (active.current) {
+    var ms = overrideMs == null ? currentElapsed(active, now) : overrideMs;
+    questions.push({
+      no: active.current.no,
+      ms: ms,
+      reminders: active.current.reminders,
+      skipped: !!active.current.skipped,
+      flagged: !!active.current.flagged
+    });
+  }
+  if (!questions.length) return { discarded: true, session: null };
+  if (questions.length === 1 && (Number(questions[0].ms) || 0) < 1000) return { discarded: true, session: null };
+  questions.sort(function (a, b) { return (Number(a.no) || 0) - (Number(b.no) || 0); });
   return {
     discarded: false,
     session: {
@@ -405,6 +507,12 @@ function computeStats(questions, intervalSec) {
     skipped: skipped,
     flagged: flagged
   };
+}
+
+function sortedQuestions(list) {
+  return (Array.isArray(list) ? list : []).slice().sort(function (a, b) {
+    return (Number(a.no) || 0) - (Number(b.no) || 0);
+  });
 }
 
 function csvCell(value) {
@@ -466,7 +574,7 @@ function defaultStore() {
     version: 1,
     active: null,
     sessions: [],
-    lastSettings: { intervalSec: 90, repeat: true, sound: true, vibrate: true, plannedCount: 0, title: '' }
+    lastSettings: { intervalSec: 90, repeat: true, sound: true, vibrate: true, plannedCount: 0, startNo: 1, title: '' }
   };
 }
 
@@ -481,6 +589,7 @@ var toastTimer = null;
 var wakeLock = null;
 var wakeFailed = false;
 var audioCtx = null;
+var undoSnapshot = null;
 
 function loadStore() {
   try {
@@ -494,6 +603,17 @@ function loadStore() {
       store.lastSettings = Object.assign({}, store.lastSettings, obj.lastSettings);
     }
     if (!(Number(store.lastSettings.intervalSec) >= 5)) store.lastSettings.intervalSec = 90;
+    if (!(Number(store.lastSettings.startNo) >= 1)) store.lastSettings.startNo = 1;
+    if (store.active) {
+      if (!store.active.settings || typeof store.active.settings !== 'object') store.active.settings = {};
+      if (!(Number(store.active.settings.intervalSec) >= 5)) store.active.settings.intervalSec = 90;
+      if (!Array.isArray(store.active.questions)) store.active.questions = [];
+      if (!Number.isFinite(Number(store.active.settings.plannedCount))) store.active.settings.plannedCount = 0;
+      if (!store.active.current) {
+        store.active.paused = true;
+        store.active.runningSince = null;
+      }
+    }
   } catch (e) {
     storageOk = false;
     if ($('storageWarn')) {
@@ -530,6 +650,7 @@ function applyLastSettings() {
   var s = store.lastSettings;
   $('f-title').value = s.title || '';
   $('f-interval').value = s.intervalSec || 90;
+  $('f-start').value = s.startNo || 1;
   $('f-count').value = s.plannedCount ? s.plannedCount : '';
   $('f-repeat').checked = s.repeat !== false;
   $('f-sound').checked = s.sound !== false;
@@ -657,6 +778,7 @@ function updateWakeUI() {
   if (!el) return;
   var a = store.active;
   if (!a) { el.textContent = ''; el.className = 'chip'; return; }
+  if (!a.current) { el.textContent = '已暂停'; el.className = 'chip'; return; }
   if (a.paused) { el.textContent = '已暂停'; el.className = 'chip'; return; }
   if (!('wakeLock' in navigator)) { el.textContent = '请调长息屏'; el.className = 'chip warn'; return; }
   if (wakeFailed) { el.textContent = '常亮不可用，请调长息屏'; el.className = 'chip warn'; return; }
@@ -693,7 +815,7 @@ function fireAlarm(missed, settings) {
 
 function tick() {
   var a = store.active;
-  if (a && view === 'timer' && !a.paused) {
+  if (a && a.current && view === 'timer' && !a.paused) {
     var now = Date.now();
     var el = currentElapsed(a, now);
     var rs = computeReminderState(el, a.current.reminders, a.settings.intervalSec, a.settings.repeat);
@@ -710,46 +832,54 @@ function renderTimer() {
   var a = store.active;
   if (!a) return;
   var now = Date.now();
-  var el = currentElapsed(a, now);
-  var total = totalElapsed(a, now);
-  var intervalMs = a.settings.intervalSec * 1000;
-  var planned = Number(a.settings.plannedCount) || 0;
-
+  var has = !!a.current;
+  $('t-run').hidden = !has;
+  $('t-idle').hidden = has;
   $('t-title').textContent = a.title;
-  $('t-progress').textContent = planned ? ('第 ' + a.current.no + ' 题 / 计划 ' + planned + ' 题') : ('第 ' + a.current.no + ' 题');
-  $('t-current').textContent = fmtClock(el);
-  $('t-total').textContent = fmtClock(total);
-  $('t-current').classList.toggle('warn', el >= intervalMs && el < intervalMs * 2);
-  $('t-current').classList.toggle('bad', el >= intervalMs * 2);
 
-  var stateText = '正常', stateCls = '';
-  if (a.paused) { stateText = '已暂停'; stateCls = ''; }
-  else if (el >= intervalMs * 2) { stateText = '已超 2 倍间隔'; stateCls = 'bad'; }
-  else if (el >= intervalMs) { stateText = '已到提醒点'; stateCls = 'warn'; }
-  var chip = $('t-state');
-  chip.textContent = stateText;
-  chip.className = 'state-chip ' + stateCls;
+  if (has) {
+    var el = currentElapsed(a, now);
+    var total = totalElapsed(a, now);
+    var intervalMs = a.settings.intervalSec * 1000;
+    var range = questionRangeEnd(a);
+    $('t-progress').textContent = range ? ('第 ' + a.current.no + ' 题 / 共 ' + range + ' 题') : ('第 ' + a.current.no + ' 题');
+    $('t-current').textContent = fmtClock(el);
+    $('t-total').textContent = fmtClock(total);
+    $('t-current').classList.toggle('warn', el >= intervalMs && el < intervalMs * 2);
+    $('t-current').classList.toggle('bad', el >= intervalMs * 2);
 
-  var nextLabel = '下次提醒', nextText = '--:--';
-  if (a.paused) {
-    nextText = '—';
-  } else if (a.settings.repeat) {
-    nextText = fmtClock(Math.max(0, (a.current.reminders + 1) * intervalMs - el));
-  } else if (a.current.reminders >= 1) {
-    nextLabel = '提醒';
-    nextText = '已提醒一次';
+    var stateText = '正常', stateCls = '';
+    if (a.paused) { stateText = '已暂停'; stateCls = ''; }
+    else if (el >= intervalMs * 2) { stateText = '已超 2 倍间隔'; stateCls = 'bad'; }
+    else if (el >= intervalMs) { stateText = '已到提醒点'; stateCls = 'warn'; }
+    var chip = $('t-state');
+    chip.textContent = stateText;
+    chip.className = 'state-chip ' + stateCls;
+
+    var nextLabel = '下次提醒', nextText = '--:--';
+    if (a.paused) {
+      nextText = '—';
+    } else if (a.settings.repeat) {
+      nextText = fmtClock(Math.max(0, (a.current.reminders + 1) * intervalMs - el));
+    } else if (a.current.reminders >= 1) {
+      nextLabel = '提醒';
+      nextText = '已提醒一次';
+    } else {
+      nextText = fmtClock(Math.max(0, intervalMs - el));
+    }
+    $('t-next-label').textContent = nextLabel;
+    $('t-next').textContent = nextText;
+
+    $('btn-next').disabled = a.paused;
+    $('btn-skip').disabled = a.paused;
+    $('btn-undo').disabled = !undoSnapshot;
+    $('btn-pause').textContent = a.paused ? '继续' : '暂停';
+    $('btn-flag').textContent = a.current.flagged ? '取消标记' : '标记本题';
+    $('btn-flag').classList.toggle('active', !!a.current.flagged);
   } else {
-    nextText = fmtClock(Math.max(0, intervalMs - el));
+    $('t-progress').textContent = '等待选题或结束';
   }
-  $('t-next-label').textContent = nextLabel;
-  $('t-next').textContent = nextText;
-
-  $('btn-next').disabled = a.paused;
-  $('btn-skip').disabled = a.paused;
-  $('btn-undo').disabled = a.paused || a.questions.length === 0;
-  $('btn-pause').textContent = a.paused ? '继续' : '暂停';
-  $('btn-flag').textContent = a.current.flagged ? '取消标记' : '标记本题';
-  $('btn-flag').classList.toggle('active', !!a.current.flagged);
+  $('btn-idle-undo').disabled = !undoSnapshot;
   updateWakeUI();
 }
 
@@ -765,17 +895,32 @@ function startSession() {
   interval = Math.min(3600, Math.max(5, interval));
   $('f-interval').value = interval;
 
+  var startRaw = $('f-start').value.trim();
+  var startNo = Math.round(Number(startRaw));
+  if (startRaw === '' || !Number.isFinite(startNo) || startNo < 1) {
+    showToast('起始题号需为正整数');
+    $('f-start').focus();
+    return;
+  }
+  startNo = Math.min(1000, startNo);
+  $('f-start').value = startNo;
+
   var countRaw = $('f-count').value.trim();
   var planned = 0;
   if (countRaw !== '') {
     var c = Math.round(Number(countRaw));
     if (!Number.isFinite(c) || c <= 0) {
-      showToast('计划题量需为正整数，或留空');
+      showToast('总题数需为正整数，或留空');
       $('f-count').focus();
       return;
     }
     planned = Math.min(1000, c);
     $('f-count').value = planned;
+    if (startNo > planned) {
+      showToast('起始题号不能大于总题数');
+      $('f-start').focus();
+      return;
+    }
   }
 
   var title = ($('f-title').value || '').trim() || '刷题';
@@ -784,22 +929,23 @@ function startSession() {
     repeat: $('f-repeat').checked,
     sound: $('f-sound').checked,
     vibrate: $('f-vibrate').checked,
-    plannedCount: planned
+    plannedCount: planned,
+    startNo: startNo
   };
   var now = Date.now();
   store.lastSettings = Object.assign({}, settings, { title: title });
+  undoSnapshot = null;
   store.active = {
     id: makeId(),
     title: title,
     startedAt: now,
     settings: settings,
     questions: [],
-    current: { no: 1, baseMs: 0, reminders: 0, skipped: false, flagged: false },
+    current: { no: startNo, baseMs: 0, reminders: 0, skipped: false, flagged: false },
     runningSince: now,
     paused: false,
     pausedAt: null,
     pausedMs: 0,
-    planNotified: false,
     snapshotMs: 0,
     snapshotAt: now
   };
@@ -818,7 +964,7 @@ function testAlarm() {
 
 function togglePause() {
   var a = store.active;
-  if (!a) return;
+  if (!a || !a.current) return;
   var now = Date.now();
   if (a.paused) {
     resumeActive(a, now);
@@ -832,15 +978,32 @@ function togglePause() {
   renderTimer();
 }
 
+function captureUndo(active, now) {
+  if (!active) return;
+  var copy = JSON.parse(JSON.stringify(active));
+  copy.paused = true;
+  copy.pausedAt = now;
+  copy.runningSince = null;
+  if (copy.current) copy.current.baseMs = currentElapsed(active, now);
+  undoSnapshot = copy;
+}
+
 function nextQuestion(skip) {
   var a = store.active;
-  if (!a || a.paused) return;
+  if (!a || !a.current || a.paused) return;
   var now = Date.now();
-  commitCurrent(a, now, !!skip);
-  var planned = Number(a.settings.plannedCount) || 0;
-  if (planned && a.current.no > planned && !a.planNotified) {
-    a.planNotified = true;
-    showToast('已达到计划题量 ' + planned + ' 题，可继续，也可结束结算');
+  captureUndo(a, now);
+  var q = recordCurrent(a, now, !!skip);
+  var nextNo = nextUnstartedNo(a, q.no);
+  if (nextNo == null) {
+    a.current = null;
+    a.runningSince = null;
+    a.paused = true;
+    a.pausedAt = now;
+    releaseWakeLock();
+    showToast('这个范围内没有未做的题了，可从“选题”补做跳过的题，或结束结算');
+  } else {
+    startCurrent(a, nextNo, now, true, null);
   }
   save(now);
   renderTimer();
@@ -848,26 +1011,247 @@ function nextQuestion(skip) {
 
 function toggleFlag() {
   var a = store.active;
-  if (!a) return;
+  if (!a || !a.current) return;
   a.current.flagged = !a.current.flagged;
   save();
   renderTimer();
 }
 
-function undoLast() {
-  var a = store.active;
-  if (!a || a.paused || !a.questions.length) return;
-  var last = a.questions.pop();
-  a.current = {
-    no: last.no,
-    baseMs: last.ms,
-    reminders: last.reminders,
-    skipped: !!last.skipped,
-    flagged: !!last.flagged
-  };
-  a.runningSince = Date.now();
+function undoAction() {
+  if (!store.active || !undoSnapshot) return;
+  var currentMs = currentElapsed(store.active, Date.now());
+  if (store.active.current && currentMs >= 1000) {
+    if (!window.confirm('撤销上一步会丢弃当前第 ' + store.active.current.no + ' 题已计的 ' + fmtClock(currentMs, true) + '，确定继续？')) return;
+  }
+  store.active = undoSnapshot;
+  undoSnapshot = null;
+  releaseWakeLock();
   save();
   renderTimer();
+  showToast('已撤销上一步');
+}
+
+function findQuestionRecord(active, no) {
+  for (var i = 0; i < active.questions.length; i++) {
+    if (active.questions[i].no === no) return active.questions[i];
+  }
+  return null;
+}
+
+function showBoardError(message) {
+  var error = document.getElementById('board-error');
+  if (error) {
+    error.textContent = message;
+    error.hidden = false;
+    return;
+  }
+  showToast(message);
+}
+
+function openBoard() {
+  var a = store.active;
+  if (!a) return;
+  if (a.current && !a.paused) {
+    var now = Date.now();
+    pauseActive(a, now);
+    releaseWakeLock();
+    save(now);
+    renderTimer();
+  } else if (!a.current) {
+    a.paused = true;
+    a.runningSince = null;
+  }
+  showBoardModal();
+}
+
+function showBoardModal() {
+  var a = store.active;
+  if (!a) return;
+  var range = questionRangeEnd(a);
+  openModal('选题', '选一道未做或跳过的题。当前题若已计时，切换时会先问记为完成还是跳过；已完成题本次不再开始计时。选完后会保持暂停，点“继续”开始计时。', [
+    { label: '关闭', cls: 'ghost', onClick: function () {} }
+  ]);
+  var extra = $('modal-extra');
+  extra.hidden = false;
+  extra.innerHTML = '';
+
+  var tools = document.createElement('div');
+  tools.className = 'board-tools';
+  var input = document.createElement('input');
+  input.type = 'number';
+  input.id = 'board-input';
+  input.min = '1';
+  input.max = '1000';
+  input.step = '1';
+  input.inputMode = 'numeric';
+  input.placeholder = '输入题号';
+  var jump = document.createElement('button');
+  jump.type = 'button';
+  jump.className = 'btn ghost small';
+  jump.textContent = '跳转';
+  tools.appendChild(input);
+  tools.appendChild(jump);
+  extra.appendChild(tools);
+
+  var legend = document.createElement('div');
+  legend.className = 'board-legend';
+  legend.innerHTML =
+    '<span><i class="lg-open"></i>未做</span>' +
+    '<span><i class="lg-current"></i>当前</span>' +
+    '<span><i class="lg-skip"></i>跳过</span>' +
+    '<span><i class="lg-done"></i>完成</span>';
+  extra.appendChild(legend);
+
+  var error = document.createElement('p');
+  error.id = 'board-error';
+  error.className = 'modal-error board-error';
+  error.hidden = true;
+  extra.appendChild(error);
+
+  var wrap = document.createElement('div');
+  wrap.className = 'board-grid-wrap';
+  var grid = document.createElement('div');
+  grid.className = 'num-grid';
+  wrap.appendChild(grid);
+  extra.appendChild(wrap);
+
+  var nums = [];
+  var i;
+  if (range > 0) {
+    for (i = 1; i <= range; i++) nums.push(i);
+  } else {
+    var seen = {};
+    (a.questions || []).forEach(function (q) {
+      if (!seen[q.no]) { seen[q.no] = true; nums.push(q.no); }
+    });
+    if (a.current && !seen[a.current.no]) nums.push(a.current.no);
+    nums.sort(function (x, y) { return x - y; });
+  }
+
+  nums.forEach(function (no) {
+    var rec = findQuestionRecord(a, no);
+    var isCurrent = !!(a.current && a.current.no === no);
+    var status, cls;
+    if (isCurrent) { status = '当前'; cls = 'current'; }
+    else if (rec && rec.skipped) { status = '跳过'; cls = 'skipped'; }
+    else if (rec) { status = '完成'; cls = 'done'; }
+    else { status = '未做'; cls = 'open'; }
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'num-btn ' + cls;
+    b.textContent = String(no);
+    b.disabled = (status === '当前' || status === '完成');
+    var title = '第 ' + no + ' 题 · ' + status;
+    if (rec) title += ' · 已用 ' + fmtClock(rec.ms, true);
+    b.title = title;
+    b.setAttribute('aria-label', title);
+    if (!b.disabled) {
+      b.addEventListener('click', function () { chooseBoardTarget(no); });
+    }
+    grid.appendChild(b);
+  });
+
+  if (!nums.length) {
+    wrap.hidden = true;
+    var note = document.createElement('p');
+    note.className = 'board-note';
+    note.textContent = '还没有已出现的题号；直接在上面的输入框里填题号即可。';
+    extra.insertBefore(note, legend.nextSibling);
+  }
+
+  function go() {
+    var raw = input.value.trim();
+    var n = Math.round(Number(raw));
+    if (raw === '' || !Number.isFinite(n) || n < 1 || n > 1000) {
+      showBoardError('请输入 1～1000 的题号');
+      return;
+    }
+    if (range > 0 && n > range) {
+      showBoardError('超出题号范围：1～' + range);
+      return;
+    }
+    chooseBoardTarget(n);
+  }
+  jump.addEventListener('click', go);
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') { event.preventDefault(); go(); }
+  });
+  $('modal').hidden = false;
+}
+
+function chooseBoardTarget(no) {
+  var a = store.active;
+  if (!a) return;
+  no = Number(no);
+  if (!Number.isFinite(no) || no < 1) return;
+  if (a.current && a.current.no === no) {
+    showBoardError('第 ' + no + ' 题就是当前题。');
+    return;
+  }
+  var rec = findQuestionRecord(a, no);
+  if (rec && !rec.skipped) {
+    showBoardError('第 ' + no + ' 题本次已完成，不能再开始计时。');
+    return;
+  }
+
+  var now = Date.now();
+  var cur = a.current;
+  var curMs = cur ? currentElapsed(a, now) : 0;
+  if (cur && curMs >= 1000) {
+    openModal('切换题目', '当前第 ' + cur.no + ' 题已用 ' + fmtClock(curMs, true) + '。\n切到第 ' + no + ' 题前，请选择当前题记为：', [
+      {
+        label: '记为完成，切到第 ' + no + ' 题',
+        cls: 'primary',
+        onClick: function () {
+          var t = Date.now();
+          captureUndo(a, t);
+          recordCurrent(a, t, false);
+          switchBoardTarget(a, no, Date.now());
+        }
+      },
+      {
+        label: '记为跳过，切到第 ' + no + ' 题',
+        cls: 'ghost',
+        onClick: function () {
+          var t = Date.now();
+          captureUndo(a, t);
+          recordCurrent(a, t, true);
+          switchBoardTarget(a, no, Date.now());
+        }
+      },
+      { label: '取消', cls: 'ghost', onClick: function () { showBoardModal(); } }
+    ]);
+    return;
+  }
+
+  captureUndo(a, now);
+  if (cur) {
+    a.current = null;
+    a.runningSince = null;
+  }
+  switchBoardTarget(a, no, now);
+}
+
+function switchBoardTarget(a, no, now) {
+  var rec = findQuestionRecord(a, no);
+  if (rec && !rec.skipped) {
+    showBoardModal();
+    showBoardError('第 ' + no + ' 题本次已完成，不能再开始计时。');
+    return;
+  }
+  if (rec) {
+    var idx = a.questions.indexOf(rec);
+    if (idx >= 0) a.questions.splice(idx, 1);
+  }
+  startCurrent(a, no, now, false, rec || null);
+  a.paused = true;
+  a.runningSince = null;
+  a.pausedAt = now;
+  save(now);
+  closeModal();
+  renderTimer();
+  if (rec) showToast('已切到第 ' + no + ' 题；之前已用 ' + fmtClock(rec.ms, true) + '，会继续累计');
+  else showToast('已切到第 ' + no + ' 题，从 0 开始');
 }
 
 function endSession() {
@@ -875,13 +1259,14 @@ function endSession() {
   if (!a) return;
   if (!window.confirm('结束「' + a.title + '」并结算？')) return;
   var now = Date.now();
-  var res = finishSession(a, now, currentElapsed(a, now));
+  var res = finishSession(a, now);
   store.active = null;
+  undoSnapshot = null;
   releaseWakeLock();
   if (res.discarded) {
     save(now);
     goHome();
-    showToast('用时不足 1 秒，未保存');
+    showToast('没有可保存的记录');
     return;
   }
   store.sessions.unshift(res.session);
@@ -903,7 +1288,8 @@ function openSummary(session, live) {
   var repeat = !!(session.settings && session.settings.repeat);
 
   $('s-title').textContent = session.title;
-  $('s-meta').textContent = fmtDate(session.startedAt) + ' · 提醒间隔 ' + intervalSec + ' 秒' + (repeat ? '（重复）' : '（一次）');
+  var plannedTotal = Number(session.settings && session.settings.plannedCount) || 0;
+  $('s-meta').textContent = fmtDate(session.startedAt) + ' · 提醒间隔 ' + intervalSec + ' 秒' + (repeat ? '（重复）' : '（一次）') + (plannedTotal ? ' · 总题数 ' + plannedTotal : '');
   $('s-total').textContent = fmtClock(stats.total);
   $('s-metrics').innerHTML =
     metricHTML('题数', stats.count + ' 题') +
@@ -918,7 +1304,7 @@ function openSummary(session, live) {
   var tbody = $('s-rows');
   tbody.innerHTML = '';
   var maxMs = stats.max || 1;
-  session.questions.forEach(function (q) {
+  sortedQuestions(session.questions).forEach(function (q) {
     var ms = Number(q.ms) || 0;
     var status, cls;
     if (ms > intervalSec * 2000) { status = '超 2 倍'; cls = 'bad'; }
@@ -1009,21 +1395,30 @@ function goAgain() {
 
 function offerRestore() {
   var a = store.active;
-  var snapshot = Number.isFinite(a.snapshotMs) ? a.snapshotMs : Number(a.current && a.current.baseMs) || 0;
+  var hasCur = !!a.current;
+  var snapshot = hasCur ? (Number.isFinite(a.snapshotMs) ? a.snapshotMs : Number(a.current.baseMs) || 0) : 0;
   var prior = 0;
   (a.questions || []).forEach(function (q) { prior += Math.max(0, Number(q.ms) || 0); });
+  var count = (a.questions || []).length + (hasCur ? 1 : 0);
+  var message;
+  if (hasCur) {
+    message = '「' + (a.title || '刷题') + '」离开时已记录 ' + count + ' 题，整组共用 ' + fmtClock(prior + snapshot) + '，其中本题 ' + fmtClock(snapshot) + '。\n继续后从该处接着计，离开期间不计时。';
+  } else {
+    message = '「' + (a.title || '刷题') + '」离开时已记录 ' + count + ' 题，整组共用 ' + fmtClock(prior) + '，当前没有正在计时的题。\n打开后可继续选题或结束本组。';
+  }
   openModal(
     '发现未结束的计时',
-    '「' + (a.title || '刷题') + '」离开时整组已进行 ' + fmtClock(prior + snapshot) + '，其中本题 ' + fmtClock(snapshot) + '。\n继续后从该处接着计，离开期间不计时。',
+    message,
     [
       {
-        label: '继续计时',
+        label: hasCur ? '继续计时' : '打开',
         cls: 'primary',
         onClick: function () {
-          a.current.baseMs = snapshot;
+          if (hasCur) a.current.baseMs = snapshot;
           a.runningSince = null;
           a.paused = true;
           a.pausedAt = Date.now();
+          undoSnapshot = null;
           save();
           showView('timer');
         }
@@ -1032,17 +1427,20 @@ function offerRestore() {
         label: '结束并保存',
         cls: 'ghost',
         onClick: function () {
-          a.current.baseMs = snapshot;
-          a.runningSince = null;
+          if (hasCur) {
+            a.current.baseMs = snapshot;
+            a.runningSince = null;
+          }
           var now = Date.now();
-          var res = finishSession(a, now, snapshot);
+          var res = finishSession(a, now, hasCur ? snapshot : null);
           store.active = null;
+          undoSnapshot = null;
           if (!res.discarded) store.sessions.unshift(res.session);
           save(now);
           if (res.discarded) {
             renderHome();
             showView('home');
-            showToast('用时过短，未保存');
+            showToast('没有可保存的记录');
           } else {
             openSummary(res.session, false);
           }
@@ -1053,6 +1451,7 @@ function offerRestore() {
         cls: 'danger-ghost',
         onClick: function () {
           store.active = null;
+          undoSnapshot = null;
           save();
           renderHome();
           showView('home');
@@ -1072,7 +1471,7 @@ function detailRows(sessions) {
   var rows = [['会话标题', '开始时间', '题号', '用时(秒)', '提醒次数', '跳过', '已标记', '超过提醒间隔', '超过2倍间隔']];
   sessions.forEach(function (s) {
     var intervalSec = sessionInterval(s);
-    (s.questions || []).forEach(function (q) {
+    sortedQuestions(s.questions).forEach(function (q) {
       var ms = Math.max(0, Number(q.ms) || 0);
       rows.push([
         s.title || '刷题',
@@ -1332,7 +1731,7 @@ function onVisibilityChange() {
     save();
     return;
   }
-  if (store.active && !store.active.paused) {
+  if (store.active && store.active.current && !store.active.paused) {
     requestWakeLock();
     tick();
   }
@@ -1376,10 +1775,37 @@ function runSelfTests() {
   eq('计时：暂停时冻结', currentElapsed(a, 15000), 9000);
   resumeActive(a, 15000);
   eq('计时：恢复后继续', currentElapsed(a, 18000), 12000);
-  commitCurrent(a, 18000, false);
-  eq('计时：切题后新题从 0 开始', currentElapsed(a, 20000), 2000);
-  eq('计时：上一题用时已固定', a.questions[0].ms, 12000);
-  eq('计时：整组用时等于各题之和', totalElapsed(a, 20000), 14000);
+  var recorded = recordCurrent(a, 18000, false);
+  eq('计时：提交时记下当前题用时', recorded.ms, 12000);
+  eq('计时：提交后没有当前题', a.current, null);
+  eq('计时：提交后总用时仍为各题之和', totalElapsed(a, 20000), 12000);
+  startCurrent(a, 11, 20000, true, null);
+  eq('计时：新题从 0 开始', currentElapsed(a, 22000), 2000);
+  eq('计时：整组用时等于各题之和', totalElapsed(a, 22000), 14000);
+
+  var b = {
+    questions: [
+      { no: 1, ms: 1000, reminders: 0, skipped: false, flagged: false },
+      { no: 2, ms: 1000, reminders: 0, skipped: false, flagged: false },
+      { no: 4, ms: 1000, reminders: 0, skipped: true, flagged: false }
+    ],
+    current: { no: 5, baseMs: 0, reminders: 0, skipped: false, flagged: false },
+    settings: { plannedCount: 5 }
+  };
+  eq('选题：找下一道未做题', nextUnstartedNo(b, 2), 3);
+  eq('选题：到末尾后回绕找未做题', nextUnstartedNo(b, 5), 3);
+  var c = {
+    questions: [1, 2, 3, 4, 5].map(function (no) {
+      return { no: no, ms: 1000, reminders: 0, skipped: false, flagged: false };
+    }),
+    current: null,
+    settings: { plannedCount: 5 }
+  };
+  eq('选题：全部题号已有记录时没有下一题', nextUnstartedNo(c, 5), null);
+  var d = { questions: [{ no: 41, ms: 1 }], current: null, settings: { plannedCount: 0 } };
+  eq('选题：未填总题数时向下找未做题', nextUnstartedNo(d, 41), 42);
+  var e = { questions: [{ no: 7, ms: 1 }], current: null, settings: { plannedCount: 5 } };
+  eq('题号范围：旧数据超出时自动扩展', questionRangeEnd(e), 7);
 
   var st = computeStats([
     { ms: 90000, skipped: false, flagged: false },
@@ -1432,7 +1858,11 @@ function bindEvents() {
   $('btn-skip').addEventListener('click', function () { nextQuestion(true); });
   $('btn-flag').addEventListener('click', toggleFlag);
   $('btn-pause').addEventListener('click', togglePause);
-  $('btn-undo').addEventListener('click', undoLast);
+  $('btn-undo').addEventListener('click', undoAction);
+  $('btn-board').addEventListener('click', openBoard);
+  $('btn-idle-board').addEventListener('click', openBoard);
+  $('btn-idle-undo').addEventListener('click', undoAction);
+  $('btn-idle-end').addEventListener('click', endSession);
   $('btn-end').addEventListener('click', endSession);
   $('btn-s-home').addEventListener('click', goHome);
   $('btn-s-again').addEventListener('click', goAgain);
